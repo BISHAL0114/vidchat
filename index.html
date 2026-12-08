@@ -146,9 +146,9 @@ footer{color:#777;text-align:center;font-size:13px;padding:10px 16px 6px;line-he
 
   <!-- PROFILE / OWNER -->
   <section id="view-profile" class="view">
-    <h2>👤 প্রোফাইল ও Owner প্যানেল</h2>
+    <h2>👤 প্রোফাইল</h2>
     <div class="panel" id="profileCard"></div>
-    <div class="panel" style="margin-top:14px">
+    <div class="panel" id="ownerBox" style="margin-top:14px;display:none">
       <h3 style="margin-top:0">🔐 Owner কন্ট্রোল</h3>
       <div id="pinGate">
         <p style="color:#aaa">প্রথমবার PIN সেট করো (৪ সংখ্যা)। এই PIN দিয়েই পোস্ট মোছা/লুকানো, রিপোর্ট দেখা আর আপলোড বন্ধ করা যাবে।</p>
@@ -233,17 +233,17 @@ function toggleLike(id){var p=posts.find(function(x){return x.id===id});p.liked=
 function toggleComments(id){var el=$("comments-"+id);if(el)el.classList.toggle("open")}
 function addComment(id){var inp=$("cinput-"+id);if(!inp||!inp.value.trim())return;var p=posts.find(function(x){return x.id===id});p.comments.push({by:user?user.name:"Guest",text:inp.value.trim()});renderFeed();setTimeout(function(){var e=$("comments-"+id);if(e)e.classList.add("open")},50)}
 function sharePost(id){var p=posts.find(function(x){return x.id===id});var txt="VidChat: "+p.title+" "+p.tags.map(function(t){return "#"+t}).join(" ");if(navigator.clipboard)navigator.clipboard.writeText(txt);alert2("শেয়ার টেক্সট কপি হয়েছে: "+txt)}
-function reportPost(id){reports.push(id);alert2("রিপোর্ট Owner প্যানেলে গেছে। Owner PIN দিয়ে দেখতে পারবে।");if(ownerUnlocked)renderManage()}
+function reportPost(id){reports.push(id);alert2("রিপোর্ট পাঠানো হয়েছে।");if(ownerUnlocked)renderManage()}
 function alert2(m){var s=$("callStatus");/* simple toast via title area */ var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#22222e;border:1px solid #e91e3c;color:#fff;padding:12px 18px;border-radius:12px;z-index:99;max-width:90%";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
 function filterByTag(t){switchView("search");$("searchInput").value=t;doSearch()}
 function doSearch(){var q=$("searchInput").value.trim().toLowerCase().replace(/^#/,"");var res=posts.filter(function(p){return !p.hidden&&(p.title.toLowerCase().indexOf(q)>-1||p.tags.join(" ").toLowerCase().indexOf(q)>-1||p.by.toLowerCase().indexOf(q)>-1)});$("searchResults").innerHTML=q?(res.map(postCard).join("")||'<div class="empty">কিছু পাওয়া যায়নি</div>'):""}
 $("searchBtn").onclick=doSearch;$("searchInput").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
-function switchView(v){document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active")});var t=$("view-"+v);if(t)t.classList.add("active");document.querySelectorAll(".navBtn").forEach(function(b){b.classList.toggle("active",b.dataset.view===v)});window.scrollTo({top:0,behavior:"smooth"})}
+function switchView(v){var ob=$("ownerBox");if(ob)ob.style.display="none";document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active")});var t=$("view-"+v);if(t)t.classList.add("active");document.querySelectorAll(".navBtn").forEach(function(b){b.classList.toggle("active",b.dataset.view===v)});window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".navBtn").forEach(function(b){b.onclick=function(){if(b.dataset.view==="feed"&&Math.random()<0){} switchView(b.dataset.view)}});
 // Random = shuffle feed
 document.querySelector('[data-view="feed"]').addEventListener("dblclick",function(){posts.sort(function(){return Math.random()-.5});renderFeed()});
 // Upload
-$("fabUpload").onclick=function(){if(!uploadsOn){alert2("Owner আপলোড বন্ধ রেখেছে।");return}$("uploadModal").classList.add("open")};
+$("fabUpload").onclick=function(){if(!uploadsOn){alert2("আপলোড এখন বন্ধ আছে।");return}$("uploadModal").classList.add("open")};
 var upObjectUrl=null;
 $("upFile").addEventListener("change",function(){var f=this.files[0];if(!f)return;upObjectUrl=URL.createObjectURL(f);var isV=f.type.indexOf("video")===0;$("upPreview").innerHTML=isV?'<video src="'+upObjectUrl+'" controls style="width:100%;border-radius:12px"></video>':'<img src="'+upObjectUrl+'" style="width:100%;border-radius:12px" alt="Preview"/>';$("upPreview").dataset.type=isV?"video":"photo"});
 $("doUpload").onclick=function(){var title=$("upTitle").value.trim();if(!title){alert2("টাইটেল দাও");return}var tags=$("upTags").value.replace(/#/g,"").split(/\s+/).filter(Boolean);posts.unshift({id:nextId++,title:title,tags:tags.length?tags:["new"],by:user?user.name:"Guest",likes:0,views:"1",type:$("upPreview").dataset.type||"photo",url:upObjectUrl||null,grad:"linear-gradient(135deg,#41295a,#2f0743)",emoji:"✨",comments:[],hidden:false});upObjectUrl=null;$("uploadModal").classList.remove("open");$("upTitle").value="";$("upTags").value="";$("upPreview").innerHTML="";renderFeed();switchView("feed");alert2("পোস্ট হয়ে গেছে!")};
@@ -254,11 +254,11 @@ function setUser(u){user=u;$("authArea").innerHTML='<div style="display:flex;gap
 function renderProfile(){$("profileCard").innerHTML=user?'<div style="display:flex;gap:12px;align-items:center"><div class="avatar" style="width:56px;height:56px;font-size:22px">'+(user.picture?'<img src="'+user.picture+'" alt=""/>':esc(user.name.charAt(0).toUpperCase()))+'</div><div><b style="font-size:19px">'+esc(user.name)+'</b><br/><span style="color:#aaa">'+esc(user.email||"নাম দিয়ে লগইন করা")+'</span></div></div>':'<p style="color:#aaa">এখনো লগইন করোনি। উপরের Log in বাটন থেকে Google বা নাম দিয়ে ঢোকো।</p>'}
 $("loginOpen").onclick=function(){$("loginModal").classList.add("open");updateGoogleBtn()};
 $("nameLogin").onclick=function(){var n=$("nameInput").value.trim();if(!n){alert2("নাম লিখো");return}setUser({name:n,email:""});$("loginModal").classList.remove("open");alert2("স্বাগতম, "+n+"!")};
-function updateGoogleBtn(){var b=$("googleBtn");if(!googleClientId){b.disabled=true;$("googleMsg").textContent="Google লগইন চালু করতে Owner প্যানেলে ফ্রি Client ID বসাতে হবে (নিচে Profile → Owner অংশে নির্দেশনা আছে)। নাম দিয়ে ঢোকা চালু আছে।"}else{b.disabled=false;$("googleMsg").textContent="";initGSI()}}
+function updateGoogleBtn(){var b=$("googleBtn");if(!googleClientId){b.disabled=true;$("googleMsg").textContent="Google লগইন এখনো চালু হয়নি। নাম দিয়ে ঢোকা চালু আছে।"}else{b.disabled=false;$("googleMsg").textContent="";initGSI()}}
 function initGSI(){if(!window.google||!googleClientId)return;try{google.accounts.id.initialize({client_id:googleClientId,callback:function(resp){try{var p=JSON.parse(atob(resp.credential.split(".")[1]));setUser({name:p.name||"Google User",email:p.email||"",picture:p.picture||""});$("loginModal").classList.remove("open");alert2("Google দিয়ে লগইন হয়েছে!")}catch(e){}}});google.accounts.id.renderButton($("gsiBtn"),{theme:"outline",size:"large",width:280});$("googleBtn").style.display="none"}catch(e){}}
 $("googleBtn").onclick=function(){updateGoogleBtn()};
 // Owner
-$("ownerBtn").onclick=function(){switchView("profile")};
+$("ownerBtn").onclick=function(){switchView("profile");var ob=$("ownerBox");if(ob)ob.style.display="block";if(ownerUnlocked){$("pinGate").style.display="none";$("ownerPanel").style.display="block"}};
 $("pinBtn").onclick=function(){var v=$("pinInput").value.trim();if(!/^\d{4}$/.test(v)){$("pinMsg").textContent="৪ সংখ্যার PIN দাও";return}if(!ownerPin){ownerPin=v;ownerUnlocked=true;$("pinMsg").textContent=""}else if(v===ownerPin){ownerUnlocked=true}else{$("pinMsg").textContent="ভুল PIN";return}$("pinGate").style.display="none";$("ownerPanel").style.display="block";renderManage();updateGoogleBtn()};
 function renderManage(){$("kPosts").textContent=posts.length;$("kReports").textContent=reports.length;var rl=$("reportList");if(rl){rl.innerHTML=reports.length?reports.map(function(id){var p=posts.find(function(x){return x.id===id});return p?'<div class="comment">⚑ '+esc(p.title)+' — by '+esc(p.by)+'</div>':""}).join(""):'<p style="color:#888">কোনো রিপোর্ট নেই</p>'}var ml=$("manageList");if(ml&&ownerUnlocked){ml.innerHTML=posts.map(function(p){return '<div class="comment" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">'+esc(p.title)+'</span><button class="btn" onclick="toggleHide('+p.id+')">'+(p.hidden?"দেখাও":"লুকাও")+'</button><button class="btn btnRed" onclick="deletePost('+p.id+')">মোছো</button></div>'}).join("")}}
 function toggleHide(id){var p=posts.find(function(x){return x.id===id});p.hidden=!p.hidden;renderFeed()}
