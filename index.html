@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>VidChat — ভিডিও, ছবি, চ্যাট ও ভিডিও কল</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box}html{scrollbar-color:#333 #0b0b10}body{margin:0;background:#08080c;color:#f4f4f6;font-family:"Hind Siliguri",Inter,system-ui,sans-serif;padding-bottom:110px}
+a{color:#ff5a76}button,input,textarea,select{font:inherit}button{cursor:pointer;min-height:44px}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(8,8,12,.92);backdrop-filter:blur(14px);border-bottom:1px solid #22222c}
+.topinner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:28px;letter-spacing:-.02em}
+.logoMark{width:42px;height:42px;border-radius:12px;background:#e91e3c;display:grid;place-items:center;font-size:22px}
+.logo span em{font-style:normal;color:#ff2e4d}
+.pill{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{border:1px solid #2c2c38;background:#17171f;color:#fff;border-radius:999px;padding:9px 16px;font-weight:600}
+.btnPrimary{background:#fff;color:#111;border-color:#fff}
+.btnRed{background:#e91e3c;border-color:#e91e3c;color:#fff}
+.btnGhost{background:transparent}
+.avatar{width:40px;height:40px;border-radius:50%;background:#2b2bff;display:grid;place-items:center;font-weight:700;overflow:hidden;flex:0 0 auto}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(180deg,#2a0f18,#14141b);border:1px solid #2a2a36;border-radius:22px;padding:22px 18px;text-align:center}
+.hero h1{font-size:28px;line-height:1.25;margin:6px 0 10px;font-weight:700}
+.hero h1 .tag{color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.tagBtn{border:1px solid #3a3a48;background:#1e1e28;color:#eee;border-radius:999px;padding:7px 14px;min-height:36px}
+.tagBtn.active{background:#e91e3c;border-color:#e91e3c}
+.stats{display:flex;justify-content:center;gap:22px;color:#c9c9d1;border-top:1px solid #2a2a36;padding-top:14px;flex-wrap:wrap;font-size:15px}
+.stats b{color:#fff}
+.uploader{margin-top:8px;color:#aaa}.uploader b{color:#ff5a76}
+.card{background:#121218;border:1px solid #23232e;border-radius:20px;overflow:hidden;margin:18px 0}
+.cardHead{padding:16px}
+.cardHead h3{margin:0 0 8px;font-size:20px;line-height:1.3}
+.miniTags{display:flex;flex-wrap:wrap;gap:6px}.miniTags span{background:#1f1f2a;border:1px solid #2e2e3c;padding:4px 10px;border-radius:999px;font-size:13px;color:#ddd}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#000}
+.gridItem{aspect-ratio:4/5;display:grid;place-items:center;font-size:54px;position:relative;overflow:hidden}
+.gridItem video,.gridItem img{width:100%;height:100%;object-fit:cover;display:block}
+.playBadge{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.7);color:#fff;padding:4px 10px;border-radius:999px;font-size:13px}
+.actions{display:flex;gap:8px;padding:12px;flex-wrap:wrap}
+.act{flex:1;min-width:64px;border:1px solid #2c2c38;background:#1a1a24;color:#eee;border-radius:12px;padding:10px 6px;font-weight:600}
+.act.liked{background:#2a0f18;border-color:#e91e3c;color:#ff5a76}
+.comments{border-top:1px solid #222;padding:12px 16px;display:none}.comments.open{display:block}
+.comment{padding:8px 0;border-bottom:1px solid #1e1e28;font-size:15px}.comment b{color:#ff8aa0}
+.row{display:flex;gap:8px}.row input,.row textarea{flex:1;background:#0f0f15;border:1px solid #2a2a36;color:#fff;border-radius:12px;padding:11px 12px}
+.view{display:none}.view.active{display:block}
+.bottomNav{position:fixed;left:12px;right:12px;bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;max-width:980px;margin:0 auto;background:rgba(20,20,28,.96);backdrop-filter:blur(16px);border:1px solid #2c2c38;border-radius:22px;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 6px 6px}
+.navBtn{background:none;border:none;color:#9a9aa6;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;padding:6px 8px;min-width:56px}
+.navBtn.active{color:#fff}.navBtn .ic{font-size:22px;line-height:1}
+.uploadFab{width:62px;height:62px;border-radius:50%;background:#e91e3c;border:4px solid #121218;color:#fff;font-size:28px;display:grid;place-items:center;margin-top:-28px;box-shadow:0 8px 24px rgba(233,30,60,.45)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#15151d;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px;border:1px solid #2a2a36}
+.sheet h2{margin:0 0 6px}.sheet label{display:block;margin:14px 0 6px;color:#ccc;font-weight:600}
+.sheet input,.sheet textarea,.sheet select{width:100%;background:#0f0f15;border:1px solid #2c2c38;color:#fff;border-radius:12px;padding:12px}
+.googleBtn{width:100%;background:#fff;color:#222;border-radius:12px;padding:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;border:none}
+.googleBtn:disabled{opacity:.55}
+.note{background:#1c1c28;border:1px solid #2e2e40;border-radius:14px;padding:12px 14px;color:#cfcfe0;font-size:14px;line-height:1.6}
+.chatLayout{display:grid;grid-template-columns:1fr;gap:14px}@media(min-width:760px){.chatLayout{grid-template-columns:300px 1fr}}
+.panel{background:#121218;border:1px solid #23232e;border-radius:18px;padding:14px}
+.person{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#17171f;border:1px solid #262633;color:#fff;border-radius:14px;padding:10px;margin:6px 0}
+.msgArea{height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px}
+.msg{max-width:78%;padding:9px 12px;border-radius:16px;line-height:1.4}.msg.me{align-self:flex-end;background:#e91e3c;color:#fff}.msg.them{align-self:flex-start;background:#22222e}
+.videoBox{background:#000;border-radius:16px;overflow:hidden;position:relative;aspect-ratio:16/10}
+.videoBox video{width:100%;height:100%;object-fit:cover;background:#111}
+.videoBox .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:#888;text-align:center;padding:20px}
+.kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.kpi div{background:#17171f;border:1px solid #262633;border-radius:14px;padding:12px;text-align:center}.kpi b{font-size:22px;display:block}
+.searchBar{display:flex;gap:8px}.searchBar input{flex:1;background:#121218;border:1px solid #2a2a36;color:#fff;border-radius:12px;padding:12px}
+.empty{text-align:center;color:#888;padding:36px 10px}
+footer{color:#777;text-align:center;font-size:13px;padding:10px 16px 6px;line-height:1.7}
+@media(max-width:520px){.hero h1{font-size:23px}.logo{font-size:24px}.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topinner">
+  <div class="logo"><div class="logoMark">▶</div><span>Vid<em>Chat</em></span></div>
+  <div class="pill">
+    <button class="btn btnGhost" id="ownerBtn">Owner</button>
+    <div id="authArea"><button class="btn btnPrimary" id="loginOpen">Log in</button></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <!-- FEED -->
+  <section id="view-feed" class="view active">
+    <div class="hero">
+      <h1 id="heroTitle">ঢাকা সিটি #travel #new #video #ঢাকা #বাংলাদেশ #vlog #</h1>
+      <div class="tags" id="heroTags"></div>
+      <div style="font-size:22px">🥰 🥰 ❤️</div>
+      <div class="stats"><span>▶ <b id="statPlay">3</b></span><span>▣ <b id="statPhoto">6</b></span><span>👁 <b>4.4k</b> (12.8k/24h)</span></div>
+      <div class="uploader">Uploaded today by <b>VidChat Team</b></div>
+    </div>
+    <div id="feedList"></div>
+  </section>
+
+  <!-- VIDEOS -->
+  <section id="view-videos" class="view">
+    <h2>🎬 ভিডিও</h2>
+    <p style="color:#aaa">শুধু ভিডিও পোস্টগুলো এখানে দেখা যাবে। নিচের কল বাটন থেকে ভিডিও কলও শুরু করতে পারবে।</p>
+    <button class="btn btnRed" onclick="switchView('call')">📹 ভিডিও কল শুরু করো</button>
+    <div id="videoList"></div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="view-search" class="view">
+    <h2>🔍 খুঁজো</h2>
+    <div class="searchBar"><input id="searchInput" placeholder="নাম, টাইটেল বা #হ্যাশট্যাগ লিখো…"/><button class="btn btnRed" id="searchBtn">Search</button></div>
+    <div class="tags" id="searchTags" style="justify-content:flex-start;margin-top:14px"></div>
+    <div id="searchResults"></div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="view-chat" class="view">
+    <h2>💬 চ্যাট</h2>
+    <div class="chatLayout">
+      <div class="panel"><h3 style="margin-top:0">মানুষজন</h3><div id="peopleList"></div>
+      <p style="color:#888;font-size:13px">কারো নামে চাপ দিলে চ্যাট খুলবে। মেসেজ পাঠালে উত্তর অটো আসবে (ডেমো) — আসল সবার-সাথে-সবার চ্যাটের জন্য Firebase লাগবে।</p></div>
+      <div class="panel">
+        <h3 id="chatWith" style="margin-top:0">একজনকে বেছে নাও</h3>
+        <div class="msgArea" id="msgArea"><div class="empty">বাম থেকে একজনকে সিলেক্ট করো</div></div>
+        <div class="row" style="margin-top:10px"><input id="msgInput" placeholder="মেসেজ লিখো…"/><button class="btn btnRed" id="sendMsg">পাঠাও</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALL -->
+  <section id="view-call" class="view">
+    <h2>📹 ভিডিও কল</h2>
+    <div class="panel">
+      <div class="videoBox"><video id="localVideo" autoplay playsinline muted></video><div class="placeholder" id="callPlaceholder">ক্যামেরা চালু করতে নিচের বাটনে চাপ দাও<br/><small>দুজনেরই এই পেজ খোলা থাকলে WebRTC দিয়ে সরাসরি কল হয় — এই ডেমোতে নিজের ক্যামেরা প্রিভিউ দেখা যাবে।</small></div></div>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap">
+        <button class="btn btnRed" id="startCam">🎥 ক্যামেরা চালু</button>
+        <button class="btn" id="toggleMute">🔇 Mute</button>
+        <button class="btn" id="toggleCam">📷 Camera Off</button>
+        <button class="btn" id="endCall">📞 কল শেষ</button>
+      </div>
+      <label style="display:block;margin:16px 0 6px;color:#ccc;font-weight:600">রুম কোড (অন্যজনকে এই কোডটা দাও)</label>
+      <div class="row"><input id="roomCode" readonly value=""/><button class="btn" id="copyRoom">কপি</button><button class="btn" id="newRoom">নতুন কোড</button></div>
+      <p id="callStatus" style="color:#aaa"></p>
+    </div>
+  </section>
+
+  <!-- PROFILE / OWNER -->
+  <section id="view-profile" class="view">
+    <h2>👤 প্রোফাইল ও Owner প্যানেল</h2>
+    <div class="panel" id="profileCard"></div>
+    <div class="panel" style="margin-top:14px">
+      <h3 style="margin-top:0">🔐 Owner কন্ট্রোল</h3>
+      <div id="pinGate">
+        <p style="color:#aaa">প্রথমবার PIN সেট করো (৪ সংখ্যা)। এই PIN দিয়েই পোস্ট মোছা/লুকানো, রিপোর্ট দেখা আর আপলোড বন্ধ করা যাবে।</p>
+        <div class="row"><input id="pinInput" type="password" inputmode="numeric" placeholder="PIN লিখো / সেট করো"/><button class="btn btnRed" id="pinBtn">খোলো</button></div>
+        <p id="pinMsg" style="color:#ff8aa0"></p>
+      </div>
+      <div id="ownerPanel" style="display:none">
+        <div class="kpi"><div><b id="kPosts">0</b>পোস্ট</div><div><b id="kReports">0</b>রিপোর্ট</div><div><b id="kUsers">3</b>ইউজার (ডেমো)</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0">
+          <button class="btn" id="toggleUploadBtn">আপলোড: চালু আছে</button>
+          <button class="btn" id="clearReports">রিপোর্ট মুছো</button>
+        </div>
+        <h4>রিপোর্ট করা পোস্ট</h4><div id="reportList"><p style="color:#888">কোনো রিপোর্ট নেই</p></div>
+        <h4>সব পোস্ট ম্যানেজ করো</h4><div id="manageList"></div>
+        <hr style="border-color:#262633;margin:20px 0"/>
+        <h4>🔑 Google লগইন (Client ID)</h4>
+        <p style="color:#aaa;font-size:14px;line-height:1.6">1) <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console → Credentials</a>-এ যাও → Create Credentials → OAuth client ID → Web application বেছে নাও (ফ্রি)।<br/>2) Authorized JavaScript origins-এ এই পেজের origin যোগ করো।<br/>3) পাওয়া Client ID-টা নিচে বসিয়ে Save চাপ দাও — তারপর Log in পেজে “Continue with Google” চালু হবে।</p>
+        <div class="row"><input id="clientIdInput" placeholder="xxxxx.apps.googleusercontent.com"/><button class="btn btnRed" id="saveClientId">Save</button></div>
+        <p id="clientIdMsg" style="color:#8f8"></p>
+        <hr style="border-color:#262633;margin:20px 0"/>
+        <h4>🌐 ফ্রি সাবডোমেইন</h4>
+        <div class="note">এই VidChat পেজটা Muse-তে হোস্ট করা — অ্যাপের কার্ড থেকেই খুলবে, আলাদা পাবলিক URL এই ভার্সনে নেই। নিজের ফ্রি সাবডোমেইন চাইলে: এই একই ফাইলটা <b>Cloudflare Pages</b>-এ আপলোড করলে <b>vidchat.pages.dev</b> আর <b>Netlify</b>-তে দিলে <b>vidchat.netlify.app</b> — এই ধরনের ফ্রি ঠিকানা পাওয়া যায়, টাকা লাগে না। চাইলে পরের ধাপে সেটা সাজিয়ে দেবো।</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>VidChat — ভিডিও ও ছবি পোস্ট, চ্যাট আর ভিডিও কল এক জায়গায়।<br/>এই ডেমোতে পোস্ট/চ্যাট এই ডিভাইসের এই সেশনেই থাকে; সবার পোস্ট সবার কাছে পৌঁছাতে Firebase (ফ্রি) লাগিয়ে নিতে হবে।</footer>
+
+<nav class="bottomNav">
+  <button class="navBtn active" data-view="feed"><span class="ic">▦</span>Albums</button>
+  <button class="navBtn" data-view="chat"><span class="ic">💬</span>Chat</button>
+  <button class="uploadFab" id="fabUpload" aria-label="Upload">☁⬆</button>
+  <button class="navBtn" data-view="videos"><span class="ic">🎬</span>Videos</button>
+  <button class="navBtn" data-view="search"><span class="ic">🔍</span>Search</button>
+</nav>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal"><div class="sheet">
+  <h2>VidChat-এ ঢোকো</h2><p style="color:#aaa">Google দিয়ে ঢুকলে নাম, ইমেইল আর প্রোফাইল ছবি দিয়ে প্রোফাইল হবে।</p>
+  <button class="googleBtn" id="googleBtn"><span style="font-weight:800;color:#4285f4">G</span> Continue with Google</button>
+  <p id="googleMsg" style="color:#ff8aa0;font-size:14px"></p>
+  <div id="gsiBtn" style="margin-top:8px"></div>
+  <div style="text-align:center;color:#777;margin:14px 0">— অথবা নাম দিয়ে —</div>
+  <label>তোমার নাম</label><input id="nameInput" placeholder="যেমন: Jessica"/>
+  <button class="btn btnRed" id="nameLogin" style="width:100%;margin-top:14px">নাম দিয়ে ঢোকো</button>
+  <button class="btn btnGhost" data-close style="width:100%;margin-top:8px">বন্ধ করো</button>
+</div></div>
+
+<!-- UPLOAD MODAL -->
+<div class="modal" id="uploadModal"><div class="sheet">
+  <h2>নতুন পোস্ট</h2><p style="color:#aaa" id="uploadNote">ছবি বা ভিডিও বেছে নাও, টাইটেল আর হ্যাশট্যাগ দাও।</p>
+  <label>টাইটেল</label><input id="upTitle" placeholder="যেমন: কক্সবাজার ট্রিপ"/>
+  <label>হ্যাশট্যাগ (স্পেস দিয়ে)</label><input id="upTags" placeholder="#travel #video #new"/>
+  <label>ছবি / ভিডিও</label><input id="upFile" type="file" accept="image/*,video/*"/>
+  <div id="upPreview" style="margin-top:10px"></div>
+  <button class="btn btnRed" id="doUpload" style="width:100%;margin-top:16px">পোস্ট করো</button>
+  <button class="btn btnGhost" data-close style="width:100%;margin-top:8px">বন্ধ করো</button>
+</div></div>
+
+<script>
+var posts=[
+ {id:1,title:"ঢাকা সিটি সন্ধ্যা",tags:["travel","ঢাকা","video","new"],by:"VidChat Team",likes:3,views:"4.4k",type:"photo",grad:"linear-gradient(135deg,#134e5e,#71b280)",emoji:"🌆",comments:[{by:"Rahim",text:"খুব সুন্দর!"}],hidden:false},
+ {id:2,title:"কক্সবাজার সমুদ্র",tags:["beach","travel","video"],by:"Sakib",likes:12,views:"2.1k",type:"video",grad:"linear-gradient(135deg,#2193b0,#6dd5ed)",emoji:"🏖️",comments:[],hidden:false},
+ {id:3,title:"বাড়ির রান্না — বিরিয়ানি",tags:["food","cooking","new"],by:"Labiba",likes:8,views:"1.3k",type:"photo",grad:"linear-gradient(135deg,#f7971e,#ffd200)",emoji:"🍛",comments:[{by:"Mim",text:"রেসিপি দিও!"}],hidden:false},
+ {id:4,title:"পাহাড়ে হাইকিং",tags:["nature","adventure","video"],by:"Tanvir",likes:5,views:"980",type:"video",grad:"linear-gradient(135deg,#134e5e,#2ecc71)",emoji:"⛰️",comments:[],hidden:false}
+];
+var people=[{name:"Sakib",emoji:"🧑"},{name:"Labiba",emoji:"👩"},{name:"Tanvir",emoji:"🧑‍💼"},{name:"Mim",emoji:"👧"}];
+var chats={},currentPerson=null,user=null,ownerPin=null,ownerUnlocked=false,uploadsOn=true,reports=[],googleClientId="",stream=null,muted=false,camOff=false,nextId=5;
+var allTags=["travel","new","video","ঢাকা","বাংলাদেশ","vlog","food","nature","beach","adventure"];
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function renderHeroTags(){$("heroTags").innerHTML=allTags.map(function(t){return '<button class="tagBtn" onclick="filterByTag(\''+t+'\')"># '+esc(t)+'</button>'}).join("");$("searchTags").innerHTML=$("heroTags").innerHTML}
+function postCard(p){
+ if(p.hidden && !ownerUnlocked) return "";
+ var media=p.url?(p.type==="video"?'<video src="'+p.url+'" controls playsinline></video>':'<img src="'+p.url+'" alt="'+esc(p.title)+'"/>'):'<div class="gridItem" style="background:'+p.grad+'">'+p.emoji+(p.type==="video"?'<span class="playBadge">▶ ভিডিও</span>':"")+'</div>';
+ var single=p.url?'<div style="aspect-ratio:16/10">'+media+'</div>':'<div class="grid"><div>'+media+'</div><div class="gridItem" style="background:#1c1c28;font-size:40px">🖼️</div></div>';
+ return '<article class="card" id="post-'+p.id+'"><div class="cardHead"><h3>'+esc(p.title)+' '+p.tags.map(function(t){return "#"+esc(t)}).join(" ")+'</h3><div class="miniTags">'+p.tags.map(function(t){return "<span># "+esc(t)+"</span>"}).join("")+'</div><p style="color:#999;margin:8px 0 0">👁 '+p.views+' &nbsp;•&nbsp; Uploaded by <b style="color:#ff5a76">'+esc(p.by)+'</b>'+(p.hidden?' &nbsp;•&nbsp;<span style="color:#ffb020">লুকানো আছে</span>':"")+'</p></div>'+single+'<div class="actions"><button class="act '+(p.liked?"liked":"")+'" onclick="toggleLike('+p.id+')">♥ '+(p.likes)+'</button><button class="act" onclick="sharePost('+p.id+')">↗ Share</button><button class="act" onclick="toggleComments('+p.id+')">💬 '+(p.comments.length)+'</button><button class="act" onclick="reportPost('+p.id+')">⚑ Report</button></div><div class="comments" id="comments-'+p.id+'">'+p.comments.map(function(c){return '<div class="comment"><b>'+esc(c.by)+':</b> '+esc(c.text)+'</div>'}).join("")+'<div class="row" style="margin-top:8px"><input id="cinput-'+p.id+'" placeholder="কমেন্ট লিখো…"/><button class="btn btnRed" onclick="addComment('+p.id+')">পাঠাও</button></div></div></article>';
+}
+function renderFeed(){$("feedList").innerHTML=posts.filter(function(p){return !p.hidden||ownerUnlocked}).map(postCard).join("")||'<div class="empty">কোনো পোস্ট নেই — প্রথম পোস্টটা তুমিই দাও!</div>';$("videoList").innerHTML=posts.filter(function(p){return p.type==="video"&&(!p.hidden||ownerUnlocked)}).map(postCard).join("")||'<div class="empty">ভিডিও পোস্ট নেই</div>';renderManage()}
+function toggleLike(id){var p=posts.find(function(x){return x.id===id});p.liked=!p.liked;p.likes+=p.liked?1:-1;renderFeed()}
+function toggleComments(id){var el=$("comments-"+id);if(el)el.classList.toggle("open")}
+function addComment(id){var inp=$("cinput-"+id);if(!inp||!inp.value.trim())return;var p=posts.find(function(x){return x.id===id});p.comments.push({by:user?user.name:"Guest",text:inp.value.trim()});renderFeed();setTimeout(function(){var e=$("comments-"+id);if(e)e.classList.add("open")},50)}
+function sharePost(id){var p=posts.find(function(x){return x.id===id});var txt="VidChat: "+p.title+" "+p.tags.map(function(t){return "#"+t}).join(" ");if(navigator.clipboard)navigator.clipboard.writeText(txt);alert2("শেয়ার টেক্সট কপি হয়েছে: "+txt)}
+function reportPost(id){reports.push(id);alert2("রিপোর্ট Owner প্যানেলে গেছে। Owner PIN দিয়ে দেখতে পারবে।");if(ownerUnlocked)renderManage()}
+function alert2(m){var s=$("callStatus");/* simple toast via title area */ var d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#22222e;border:1px solid #e91e3c;color:#fff;padding:12px 18px;border-radius:12px;z-index:99;max-width:90%";document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function filterByTag(t){switchView("search");$("searchInput").value=t;doSearch()}
+function doSearch(){var q=$("searchInput").value.trim().toLowerCase().replace(/^#/,"");var res=posts.filter(function(p){return !p.hidden&&(p.title.toLowerCase().indexOf(q)>-1||p.tags.join(" ").toLowerCase().indexOf(q)>-1||p.by.toLowerCase().indexOf(q)>-1)});$("searchResults").innerHTML=q?(res.map(postCard).join("")||'<div class="empty">কিছু পাওয়া যায়নি</div>'):""}
+$("searchBtn").onclick=doSearch;$("searchInput").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
+function switchView(v){document.querySelectorAll(".view").forEach(function(el){el.classList.remove("active")});var t=$("view-"+v);if(t)t.classList.add("active");document.querySelectorAll(".navBtn").forEach(function(b){b.classList.toggle("active",b.dataset.view===v)});window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".navBtn").forEach(function(b){b.onclick=function(){if(b.dataset.view==="feed"&&Math.random()<0){} switchView(b.dataset.view)}});
+// Random = shuffle feed
+document.querySelector('[data-view="feed"]').addEventListener("dblclick",function(){posts.sort(function(){return Math.random()-.5});renderFeed()});
+// Upload
+$("fabUpload").onclick=function(){if(!uploadsOn){alert2("Owner আপলোড বন্ধ রেখেছে।");return}$("uploadModal").classList.add("open")};
+var upObjectUrl=null;
+$("upFile").addEventListener("change",function(){var f=this.files[0];if(!f)return;upObjectUrl=URL.createObjectURL(f);var isV=f.type.indexOf("video")===0;$("upPreview").innerHTML=isV?'<video src="'+upObjectUrl+'" controls style="width:100%;border-radius:12px"></video>':'<img src="'+upObjectUrl+'" style="width:100%;border-radius:12px" alt="Preview"/>';$("upPreview").dataset.type=isV?"video":"photo"});
+$("doUpload").onclick=function(){var title=$("upTitle").value.trim();if(!title){alert2("টাইটেল দাও");return}var tags=$("upTags").value.replace(/#/g,"").split(/\s+/).filter(Boolean);posts.unshift({id:nextId++,title:title,tags:tags.length?tags:["new"],by:user?user.name:"Guest",likes:0,views:"1",type:$("upPreview").dataset.type||"photo",url:upObjectUrl||null,grad:"linear-gradient(135deg,#41295a,#2f0743)",emoji:"✨",comments:[],hidden:false});upObjectUrl=null;$("uploadModal").classList.remove("open");$("upTitle").value="";$("upTags").value="";$("upPreview").innerHTML="";renderFeed();switchView("feed");alert2("পোস্ট হয়ে গেছে!")};
+// Modals close
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest(".modal").classList.remove("open")}});
+// Auth
+function setUser(u){user=u;$("authArea").innerHTML='<div style="display:flex;gap:8px;align-items:center"><div class="avatar">'+(u.picture?'<img src="'+u.picture+'" alt=""/>':esc(u.name.charAt(0).toUpperCase()))+'</div><button class="btn" onclick="switchView(\'profile\')">'+esc(u.name.split(" ")[0])+'</button></div>';renderProfile()}
+function renderProfile(){$("profileCard").innerHTML=user?'<div style="display:flex;gap:12px;align-items:center"><div class="avatar" style="width:56px;height:56px;font-size:22px">'+(user.picture?'<img src="'+user.picture+'" alt=""/>':esc(user.name.charAt(0).toUpperCase()))+'</div><div><b style="font-size:19px">'+esc(user.name)+'</b><br/><span style="color:#aaa">'+esc(user.email||"নাম দিয়ে লগইন করা")+'</span></div></div>':'<p style="color:#aaa">এখনো লগইন করোনি। উপরের Log in বাটন থেকে Google বা নাম দিয়ে ঢোকো।</p>'}
+$("loginOpen").onclick=function(){$("loginModal").classList.add("open");updateGoogleBtn()};
+$("nameLogin").onclick=function(){var n=$("nameInput").value.trim();if(!n){alert2("নাম লিখো");return}setUser({name:n,email:""});$("loginModal").classList.remove("open");alert2("স্বাগতম, "+n+"!")};
+function updateGoogleBtn(){var b=$("googleBtn");if(!googleClientId){b.disabled=true;$("googleMsg").textContent="Google লগইন চালু করতে Owner প্যানেলে ফ্রি Client ID বসাতে হবে (নিচে Profile → Owner অংশে নির্দেশনা আছে)। নাম দিয়ে ঢোকা চালু আছে।"}else{b.disabled=false;$("googleMsg").textContent="";initGSI()}}
+function initGSI(){if(!window.google||!googleClientId)return;try{google.accounts.id.initialize({client_id:googleClientId,callback:function(resp){try{var p=JSON.parse(atob(resp.credential.split(".")[1]));setUser({name:p.name||"Google User",email:p.email||"",picture:p.picture||""});$("loginModal").classList.remove("open");alert2("Google দিয়ে লগইন হয়েছে!")}catch(e){}}});google.accounts.id.renderButton($("gsiBtn"),{theme:"outline",size:"large",width:280});$("googleBtn").style.display="none"}catch(e){}}
+$("googleBtn").onclick=function(){updateGoogleBtn()};
+// Owner
+$("ownerBtn").onclick=function(){switchView("profile")};
+$("pinBtn").onclick=function(){var v=$("pinInput").value.trim();if(!/^\d{4}$/.test(v)){$("pinMsg").textContent="৪ সংখ্যার PIN দাও";return}if(!ownerPin){ownerPin=v;ownerUnlocked=true;$("pinMsg").textContent=""}else if(v===ownerPin){ownerUnlocked=true}else{$("pinMsg").textContent="ভুল PIN";return}$("pinGate").style.display="none";$("ownerPanel").style.display="block";renderManage();updateGoogleBtn()};
+function renderManage(){$("kPosts").textContent=posts.length;$("kReports").textContent=reports.length;var rl=$("reportList");if(rl){rl.innerHTML=reports.length?reports.map(function(id){var p=posts.find(function(x){return x.id===id});return p?'<div class="comment">⚑ '+esc(p.title)+' — by '+esc(p.by)+'</div>':""}).join(""):'<p style="color:#888">কোনো রিপোর্ট নেই</p>'}var ml=$("manageList");if(ml&&ownerUnlocked){ml.innerHTML=posts.map(function(p){return '<div class="comment" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">'+esc(p.title)+'</span><button class="btn" onclick="toggleHide('+p.id+')">'+(p.hidden?"দেখাও":"লুকাও")+'</button><button class="btn btnRed" onclick="deletePost('+p.id+')">মোছো</button></div>'}).join("")}}
+function toggleHide(id){var p=posts.find(function(x){return x.id===id});p.hidden=!p.hidden;renderFeed()}
+function deletePost(id){posts=posts.filter(function(x){return x.id!==id});reports=reports.filter(function(r){return r!==id});renderFeed()}
+$("toggleUploadBtn").onclick=function(){uploadsOn=!uploadsOn;this.textContent="আপলোড: "+(uploadsOn?"চালু আছে":"বন্ধ আছে")};
+$("clearReports").onclick=function(){reports=[];renderManage()};
+$("saveClientId").onclick=function(){googleClientId=$("clientIdInput").value.trim();$("clientIdMsg").textContent=googleClientId?"Client ID সেভ হয়েছে — এখন Log in পেজে Google বাটন চালু হবে।":"";updateGoogleBtn()};
+// Chat
+function renderPeople(){$("peopleList").innerHTML=people.map(function(p){return '<button class="person" onclick="openChat(\''+p.name+'\')"><span class="avatar">'+p.emoji+'</span><span><b>'+p.name+'</b><br/><small style="color:#8f8">● Online</small></span></button>'}).join("")}
+function openChat(name){currentPerson=name;$("chatWith").textContent="💬 "+name;if(!chats[name])chats[name]=[{from:"them",text:"হাই! VidChat-এ স্বাগতম 😊"}];renderMsgs()}
+function renderMsgs(){var arr=chats[currentPerson]||[];$("msgArea").innerHTML=arr.map(function(m){return '<div class="msg '+(m.from==="me"?"me":"them")+'">'+esc(m.text)+'</div>'}).join("");$("msgArea").scrollTop=99999}
+$("sendMsg").onclick=function(){if(!currentPerson){alert2("আগে একজনকে বেছে নাও");return}var v=$("msgInput").value.trim();if(!v)return;chats[currentPerson].push({from:"me",text:v});$("msgInput").value="";renderMsgs();var n=currentPerson;setTimeout(function(){chats[n].push({from:"them",text:"বুঝেছি! 👍"});if(currentPerson===n)renderMsgs()},700)};
+// Call
+function newCode(){return "VC-"+Math.random().toString(36).slice(2,7).toUpperCase()}
+$("roomCode").value=newCode();
+$("newRoom").onclick=function(){$("roomCode").value=newCode();$("callStatus").textContent="নতুন রুম কোড তৈরি হয়েছে — এটা অন্যজনকে পাঠাও।"};
+$("copyRoom").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText($("roomCode").value);alert2("রুম কোড কপি হয়েছে")};
+$("startCam").onclick=async function(){try{stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});$("localVideo").srcObject=stream;$("callPlaceholder").style.display="none";$("callStatus").textContent="ক্যামেরা চালু আছে। রুম কোড: "+$("roomCode").value+" — অন্যজন একই কোডে জয়েন করলে WebRTC কানেকশন হবে (সিগন্যালিংয়ের জন্য Firebase লাগবে)।"}catch(e){$("callStatus").textContent="ক্যামেরার অনুমতি পাওয়া যায়নি — ব্রাউজারে Camera/Mic Allow করো।"}};
+$("toggleMute").onclick=function(){if(!stream)return;stream.getAudioTracks().forEach(function(t){t.enabled=muted;});muted=!muted;this.textContent=muted?"🔊 Unmute":"🔇 Mute"};
+$("toggleCam").onclick=function(){if(!stream)return;stream.getVideoTracks().forEach(function(t){t.enabled=camOff;});camOff=!camOff;this.textContent=camOff?"📷 Camera On":"📷 Camera Off"};
+$("endCall").onclick=function(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}$("localVideo").srcObject=null;$("callPlaceholder").style.display="grid";$("callStatus").textContent="কল শেষ হয়েছে।"};
+renderHeroTags();renderFeed();renderPeople();renderProfile();
+</script>
+</body>
+</html>
